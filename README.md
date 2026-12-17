@@ -71,7 +71,13 @@ make fastshot CMD='RUN"HELLOC"'   # the emulator's own headless mode: faster tha
 make mcp                       # emulator window with its MCP server for AI agents (see below)
 make stop                      # stops the test web server
 make fujinet                   # optional: build/FNHELLO.BIN with fujinet-network-cpc, onto the SD card
+make shot PROGRAM=/path/to/game.bin   # your own program: onto the SD card, shot types RUN"GAME"
 ```
+
+`PROGRAM=file` names the program for `run`, `shot` and `mcp` the same way in every kit (the Atari, C64 and CPC kits so far), for scripts and tools that drive several kits; here a `.BIN` or `.BAS` file (AMSDOS name of at most 8 characters) is copied onto the M4 SD card
+`m4sd/` with its name in capitals, and `shot`/`fastshot` type `RUN"NAME"` unless `CMD=` is given.
+`make run` only copies it: type `RUN"NAME"` yourself. Use an absolute path when the program is not
+in the kit folder (`make -C` changes into the kit first).
 
 On the CPC (the M4's SD card is the current drive):
 

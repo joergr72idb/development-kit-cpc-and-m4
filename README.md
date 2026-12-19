@@ -1,5 +1,10 @@
 # Development Kit for the Amstrad/Schneider CPC and the M4 Board
 
+> **Made with AI:** most of this project was built together with Claude, Anthropic's AI assistant:
+> much of the code, the documentation and the texts. The idea, the testing and the decisions about
+> what goes in are mine. If you'd rather not spend your time on AI-assisted work, that's completely
+> fine - thanks for stopping by!
+
 A self-contained toolchain for macOS and Linux for CPC programs that use the M4 board's network, tested in an
 emulator whose M4 reaches the internet through the computer's network. Everything is built into `opt/` inside this
 folder; nothing is installed system-wide except a few Homebrew or apt packages.

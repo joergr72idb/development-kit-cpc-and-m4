@@ -288,6 +288,15 @@ too; `lib/m4` alone stays MIT.
   made for the [Berlin Blues BBS](https://github.com/joergr72idb/atari-fujinet-berlin-blues-bbs): 40 or 80 columns, ANSI
   cursor sequences, writes the session to a text file on the SD card or a disc
 
+## Disk images: `make disk`
+
+```sh
+make disk PROGRAM=/path/to/GAME.BIN                # -> /path/to/GAME.dsk     # IMAGE=path: somewhere else
+```
+
+One file on a new DATA-format `.dsk` (iDSK), with its AMSDOS header (the kit's `tools/cpcbin.py` writes one), name 8.3 in capitals. With the M4 the SD card is the default drive: `|DISC` first, then `RUN"GAME`. Tested: CPCSyntaxError with the disc in drive A (its API's `load` command) runs `DEMO.BIN` from it.
+The Retro Workbench runs it after every good build when the project file says `"disk": true`.
+
 ## The kit for tools: `retrokit.json`
 
 `retrokit.json` describes this kit for scripts and tools that drive several kits the same way

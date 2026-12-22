@@ -42,8 +42,11 @@
     "run":   "make run PROGRAM={file}",
     "shot":  "make shot PROGRAM={file} SHOT_MS={ms} KEYS={keys}",
     "mcp":   "make mcp PROGRAM={file}",
-    "stop":  "make stop"
+    "stop":  "make stop",
+    "disk":  "make disk PROGRAM={file} IMAGE={image}"
   },
+  "disk": { "format": "dsk", "extension": ".dsk", "boots": false,
+           "note": "DATA format, one file with its AMSDOS header (iDSK): |DISC (the M4 makes the SD card the default drive), then RUN\"NAME\"" },
   "shot": {
     "outputs": ["build/shot.png", "build/shot.txt"],
     "shot_ms": { "variable": "SHOT_MS", "becomes": "FRAMES = ms x 50 / 1000" },

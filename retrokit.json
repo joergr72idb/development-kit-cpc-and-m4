@@ -29,6 +29,13 @@
                  "kit_does": "copies it to m4sd/ in capitals; shot/fastshot type RUN\"NAME\" unless CMD is given",
                  "name_rule": "AMSDOS: at most 8 characters, .BIN or .BAS" }
   },
+  "memory": {
+    "read": "sdcc-map",
+    "areas": [
+      { "name": "RAM", "start": "0x4000", "end": "0xA5F7",
+        "note": "the kit's crt0 at &4000 up to HIMEM &A5F7 with the M4 ROM (PRINT HEX$(HIMEM), see README 'Memory for C programs'); the end is s__STACK + l__STACK (crt0's own 1 KB stack after the data)" }
+    ]
+  },
   "commands": {
     "check": "make check",
     "build": "make",

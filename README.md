@@ -41,10 +41,11 @@ tools/setup-linux.sh fujinet   # optional: fetch fujinet-network-cpc into src/ (
 Linux needs these packages first (`setup-linux.sh` lists the missing ones and stops):
 `sudo apt install build-essential git cmake ninja-build libsdl2-dev libgl-dev sdcc`
 
-## Windows (WSL2) - not tested yet
+## Windows (WSL2)
 
-The kit should run on Windows inside **WSL2** (a real Linux within Windows) with the Linux setup
-above. Not tested yet - reports are welcome (GitHub issues).
+On Windows the kit runs inside **WSL2** (a real Linux within Windows) with the Linux setup above.
+Tested in December 2026 (Windows 11 Insider): the setup ran through. Not tested yet: `make run` with
+the emulator's window and sound - reports are welcome (GitHub issues).
 
 1. In PowerShell as administrator: `wsl --install -d Ubuntu-26.04` (the kit is tested on Ubuntu
    26.04; older releases lack some packages), restart, create the Linux user.

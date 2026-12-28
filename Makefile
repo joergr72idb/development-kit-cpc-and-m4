@@ -78,7 +78,7 @@ CPCSE_ENV := CPCSE_HOME=$(DEV)/build/cpcse-home
 
 OBJ       := build/obj
 
-.PHONY: all sd www run shot fastshot mcp stop ports clean fujinet fncheck program check disk new versions
+.PHONY: all sd www cpcse-ini run shot fastshot mcp stop ports clean fujinet fncheck program check disk new versions
 
 all: build/HELLOC.BIN build/HELLOA.BIN build/HELLO.BAS build/DEMO.BIN build/samples.dsk sd
 
@@ -170,10 +170,10 @@ www: | $(OBJ)
 	  ( nohup python3 -m http.server $(WWW_PORT) --bind 127.0.0.1 --directory $(DEV)/samples/www \
 	    >> build/logs/www.log 2>&1 & sleep 1 )
 
-# M4 on, its SD card = m4sd/, PC key layout (each key types its character) - set once, the
-# emulator keeps its own settings in build/cpcse-home/cpcse.ini after that
-build/cpcse-home/cpcse.ini: | $(OBJ)
-	printf 'm4=1\nm4net=1\nm4folder=%s\nkeymapping=pc\n' "$(M4SD)" > $@
+# the emulator's settings (build/cpcse-home/cpcse.ini): M4 on, its SD card = m4sd/, PC key layout - set
+# once, then the emulator's own; after the kit was moved or copied, its folders are put right
+cpcse-ini: | $(OBJ)
+	@python3 -I tools/cpcse_ini.py '$(DEV)'
 
 # PROGRAM=file onto the SD card (nothing to do without PROGRAM)
 program: | $(OBJ)
@@ -185,7 +185,7 @@ ifneq ($(PROGRAM),)
 	cp '$(PROGRAM)' $(M4SD)/$(PROG_FILE)
 endif
 
-run: all program www build/cpcse-home/cpcse.ini
+run: all program www cpcse-ini
 	cd $(CPCSE) && $(CPCSE_ENV) ./cpcse --roms $(CPCSE)/roms
 
 # real time with a hidden window, driven through the emulator's command API (tools/cpcshot.py)
@@ -198,7 +198,7 @@ FONT_ROM := $(CPCSE)/roms/Amstrad CPC 6128 OS (1985)(Amstrad).bin
 SHOT_TEXT = python3 -I tools/cpctext.py build/shot.png '$(FONT_ROM)' build/shot.txt
 WWW_WAS = was=$$(pgrep -f "$(WWW_PROC)" >/dev/null && echo 1); $(MAKE) -s www WWW_PORT=$(WWW_PORT) || exit 1
 WWW_END = rc=$$?; [ -n "$$was" ] || pkill -f "$(WWW_PROC)" || true; exit $$rc
-shot: all program build/cpcse-home/cpcse.ini | $(OBJ)
+shot: all program cpcse-ini | $(OBJ)
 	rm -f build/shot.png build/shot.txt
 	@$(WWW_WAS); \
 	echo "cpcshot.py $(API_PORT) $(FRAMES) '$(CMD)\n' ..."; \
@@ -212,7 +212,7 @@ shot: all program build/cpcse-home/cpcse.ini | $(OBJ)
 MCP_PORT   ?= 6129
 MCP_HIDDEN ?=
 SYM        ?=
-mcp: all program www build/cpcse-home/cpcse.ini $(if $(SYM),$(SYM))
+mcp: all program www cpcse-ini $(if $(SYM),$(SYM))
 	cd $(CPCSE) && $(CPCSE_ENV) $(if $(MCP_HIDDEN),CPCSE_HIDDEN_WINDOW=1) ./cpcse --roms $(CPCSE)/roms \
 	  --mcp=$(MCP_PORT) --api=$(API_PORT) $(if $(SYM),--symbols $(abspath $(SYM)))
 

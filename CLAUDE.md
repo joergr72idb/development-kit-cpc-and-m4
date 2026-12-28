@@ -7,6 +7,7 @@ Toolchain only - real programs live in their own project folders and point `DEV`
   CPCSyntaxError is pinned (`CPCSE_TAG`): it changes almost daily - update on purpose and retest.
 - The emulator stores its settings next to the program unless `CPCSE_HOME` is set: always run it with
   `CPCSE_HOME=build/cpcse-home` (the Makefile does).
+  They hold full paths: tools/cpcse_ini.py (run, shot, mcp) moves them along when the kit was moved or copied (2026-12-28).
 - `make shot` (since 2026-11-16) = real time: `CPCSE_HIDDEN_WINDOW=1` + `--api=API_PORT` (6128), driven by
   tools/cpcshot.py (JSON lines: `type` with wait=1, `key` = 4 frames down/4 up, `frames N`, `screenshot`, `quit`).
   Cursor keys/Ctrl reach the program as joystick 0 (joystick emulation on in cpcse.ini). Tested with HELLOC, a

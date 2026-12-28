@@ -62,7 +62,7 @@ PROG_FILE := $(shell printf '%s' '$(notdir $(PROGRAM))' | tr a-z A-Z)
 PROG_NAME := $(basename $(PROG_FILE))
 ifneq ($(PROGRAM),)
 ifeq ($(origin CMD),file)
-CMD       := RUN"$(PROG_NAME)"
+CMD       := RUN"$(PROG_FILE)"
 endif
 endif
 # fujinet-network-cpc (optional, GPL-3.0-or-later): fetched by the setup script's "fujinet" part,

@@ -25,8 +25,9 @@ SHOT_MS ?= 10000
 KEYS    ?=
 
 PROG    := $(shell printf %s '$(NAME)' | tr a-z A-Z | cut -c1-8).BIN
-CFLAGS  := -mz80 --opt-code-size -I $(DEV)/lib/cpc -I . -I ../../core
-LDFLAGS := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0
+# --debug: which C line is where, for the Retro Workbench's inspector; the program is the same without it
+CFLAGS  := -mz80 --opt-code-size --debug -I $(DEV)/lib/cpc -I . -I ../../core
+LDFLAGS := -mz80 --debug --no-std-crt0 --code-loc 0x4010 --data-loc 0
 # the network, when a C file in core/ includes rp_net.h
 include ../../core/rp_net.mk
 ifneq ($(NETWORK),)
@@ -63,6 +64,7 @@ build/platform.rel: platform.c $(HDRS) | build
 $(PROG): $(OBJS)
 	$(SDCC) $(LDFLAGS) -o build/$(NAME).ihx $^
 	python3 -I $(DEV)/tools/cpcbin.py build/$(NAME).ihx $@
+	@python3 -I $(DEV)/tools/clines.py sdcc build/$(NAME).lines build/$(NAME).cdb $(CORE) platform.c || true
 
 run: $(PROG)
 	$(MAKE) -C $(DEV) run PROGRAM=$(CURDIR)/$(PROG)

@@ -80,6 +80,8 @@ Toolchain only - real programs live in their own project folders and point `DEV`
   machine stops, per the docs - not tested).
   SDCC (sdcccall 1) passes the first 16-bit argument in HL: checked at `_network_open` (HL -> the URL).
   Decided with the user: no own MCP server for now (the kit add-on `make mcp` instead).
+- `breakpoint` watch `write:ADDR` (2026-12-29) = the form of the Atari XL and C64 kits, for the workbench's inspector: cpc_mcp.py (`ask`) turns it into
+  the emulator's `watchpoint` and adds `watch` to the tool's description; everything else goes through as it is.
 - `retrokit.json` (2026-12-17) describes the kit for tools that drive several kits (format 0.1, see README):
   keep it in step when targets, variables, ports, outputs, key commands or the MCP server change.
 - `make new` (2026-12-22): `template/core/` is a copy of the Retro Workbench's `template/core/` (its `tools/sync-template.sh` writes it, its unit test checks it): change it there, not here. `template/platforms/*/` is this kit's own. `retrokit.json` `mcp.type` (2026-12-28): what the workbench types after `make mcp` to start the program.

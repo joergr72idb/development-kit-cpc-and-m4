@@ -38,6 +38,41 @@ def post(msg):
         return json.loads(body)
 
 
+WATCH = {"type": "string", "description": "read:ADDR, write:ADDR or access:ADDR: stops when memory is read or written "
+                                          "there (the same as watchpoint); clear and list take both kinds"}
+
+
+def ask(msg):
+    """The emulator's reply, with the one thing the kits' other servers have and it has not: breakpoint's
+    watch = write:ADDR. It becomes the emulator's own watchpoint; clear and list mean both kinds then."""
+    params = msg.get("params") or {} if isinstance(msg, dict) else {}
+    args = params.get("arguments") or {}
+    if not isinstance(msg, dict) or (msg.get("method"), params.get("name")) != ("tools/call", "breakpoint"):
+        reply = post(msg)
+        if isinstance(msg, dict) and msg.get("method") == "tools/list" and reply:
+            for t in reply.get("result", {}).get("tools", []):
+                if t.get("name") == "breakpoint":
+                    t.setdefault("inputSchema", {}).setdefault("properties", {}).setdefault("watch", WATCH)
+        return reply
+
+    def watchpoint(a):
+        return post({**msg, "params": {"name": "watchpoint", "arguments": a}})
+
+    action = args.get("action")
+    if args.get("watch") is not None and action in ("add", "remove"):
+        kind, _, addr = str(args["watch"]).partition(":")
+        mode = {"read": "r", "write": "w", "access": "rw"}.get(kind.strip().lower())
+        if not mode or not addr.strip():
+            return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"isError": True, "content": [
+                {"type": "text", "text": "error: watch: read:ADDR, write:ADDR or access:ADDR"}]}}
+        return watchpoint({"action": action, "addr": addr.strip(), **({"mode": mode} if action == "add" else {})})
+    reply = post(msg)
+    if action in ("clear", "list") and reply and not reply.get("result", {}).get("isError"):
+        more = watchpoint({"action": action})
+        reply["result"]["content"] += [c for c in (more or {}).get("result", {}).get("content", [])]
+    return reply
+
+
 def send(obj):
     sys.stdout.write(json.dumps(obj, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -69,7 +104,7 @@ def main():
             continue
         single = isinstance(msg, dict)
         try:
-            reply = post(msg)
+            reply = ask(msg)
         except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
             if single and "id" in msg:
                 send(local_initialize(msg) if msg.get("method") == "initialize"

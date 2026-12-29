@@ -188,6 +188,9 @@ A session that stops in fujinet-network-cpc's `network_open` and looks at its UR
 | `read_memory` addr=`0x41F4` | `N1:HTTP://127.0.0.1:8765/hello.txt` |
 | `breakpoint` action=clear, `resume`, `run_frames` 300, `screenshot` | the finished FNHELLO screen |
 
+`breakpoint` also takes `watch`: `write:ADDR`, `read:ADDR`, `access:ADDR`, as in the other kits: the bridge
+(`tools/cpc_mcp.py`) makes the emulator's `watchpoint` of it, and `clear` and `list` take both kinds.
+
 Set breakpoints before `type_text` and give it `wait=false`: with `wait=true` it answers with an error
 as soon as the breakpoint stops the machine. `build/logs/www.log` shows the HTTP requests that reached the
 test server. `api_command` command=`quit` closes the emulator.

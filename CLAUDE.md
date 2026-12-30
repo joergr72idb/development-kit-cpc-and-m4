@@ -82,6 +82,8 @@ Toolchain only - real programs live in their own project folders and point `DEV`
   Decided with the user: no own MCP server for now (the kit add-on `make mcp` instead).
 - `breakpoint` watch `write:ADDR` (2026-12-29) = the form of the Atari XL and C64 kits, for the workbench's inspector: cpc_mcp.py (`ask`) turns it into
   the emulator's `watchpoint` and adds `watch` to the tool's description; everything else goes through as it is.
+- `read_memory` `bank=ram` (2026-12-30, for the workbench's Investigator): cpc_mcp.py (`read_ram`) reads the whole 16 KB in one request, so that nothing switches in between, and compares every
+  16th byte with all ROMs in opt/cpcse/roms (more than 900 of 1024 the same = that ROM; the M4's changes a few bytes itself). Writes always go to the RAM. No freeze: the API has no command to save a snapshot.
 - `retrokit.json` (2026-12-17) describes the kit for tools that drive several kits (format 0.1, see README):
   keep it in step when targets, variables, ports, outputs, key commands or the MCP server change.
 - `make new` (2026-12-22): `template/core/` is a copy of the Retro Workbench's `template/core/` (its `tools/sync-template.sh` writes it, its unit test checks it): change it there, not here. `template/platforms/*/` is this kit's own. `retrokit.json` `mcp.type` (2026-12-28): what the workbench types after `make mcp` to start the program.

@@ -190,6 +190,8 @@ A session that stops in fujinet-network-cpc's `network_open` and looks at its UR
 
 `breakpoint` also takes `watch`: `write:ADDR`, `read:ADDR`, `access:ADDR`, as in the other kits: the bridge
 (`tools/cpc_mcp.py`) makes the emulator's `watchpoint` of it, and `clear` and `list` take both kinds.
+`read_memory` also takes `bank` = `ram`: an error when a ROM lies over the RAM there at that moment (the emulator
+shows what the Z80 sees, and does not say which it is; the bridge compares with the ROM files).
 
 Set breakpoints before `type_text` and give it `wait=false`: with `wait=true` it answers with an error
 as soon as the breakpoint stops the machine. `build/logs/www.log` shows the HTTP requests that reached the

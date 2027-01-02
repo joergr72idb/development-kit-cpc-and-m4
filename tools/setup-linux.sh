@@ -2,7 +2,7 @@
 # Builds the toolchain into opt/ (sources in src/). Linux (Debian/Ubuntu with apt, Ubuntu 26.04 x86_64 tested; macOS: setup-macos.sh).
 #   tools/setup-linux.sh              build everything that is missing
 #   tools/setup-linux.sh cpcse ...    (re)build only the named parts: rasm idsk cpcse
-#   tools/setup-linux.sh fujinet      optional: fetch fujinet-network-cpc (fujinet-lib's network API, GPL-3)
+#   tools/setup-linux.sh fujinet      fetch only fujinet-network-cpc (fujinet-lib's network API, GPL-3)
 # SDCC comes from apt (sdcc).
 set -e
 # not as root (or with sudo): everything made here would belong to root, and every later run as
@@ -22,7 +22,7 @@ JOBS="$(nproc)"
 RASM_TAG=v3.3.3
 IDSK_TAG=v0.20
 CPCSE_TAG=v0.16.0               # CPCSyntaxError changes almost daily - update on purpose, then retest
-FNCPC_REV=c7592dd               # fujinet-network-cpc (optional part "fujinet", as tested 2026-11-17)
+FNCPC_REV=c7592dd               # fujinet-network-cpc (part "fujinet", as tested 2026-11-17)
 
 mkdir -p "$SRC" "$OPT" "$LOG"
 
@@ -78,12 +78,13 @@ build_idsk() {
     ls "$OPT/idsk/iDSK"
 }
 
-# optional, not part of the default run: a source library (GPL-3.0-or-later), compiled by the
+# the network library for programs with rp_net.h: sources (GPL-3.0-or-later), compiled by the
 # programs that use it - here by `make fujinet`
 get_fujinet() {
     step fujinet-network-cpc fujinet
     clone joergr72idb/fujinet-network-cpc fujinet-network-cpc "$FNCPC_REV" >"$LOG/fujinet.log" 2>&1
     ls "$SRC/fujinet-network-cpc/src/fujinet-network.c"
+    echo "GPL-3: a program with the network is GPL-3 too when you pass it on"
 }
 
 build_cpcse() {
@@ -105,6 +106,7 @@ if [ $# -eq 0 ]; then
     [ -x "$OPT/rasm/rasm" ]   || build_rasm
     [ -x "$OPT/idsk/iDSK" ]   || build_idsk
     [ -x "$OPT/cpcse/cpcse" ] || build_cpcse
+    [ -f "$SRC/fujinet-network-cpc/src/fujinet-network.c" ] || get_fujinet
 else
     for part in "$@"; do
         case "$part" in

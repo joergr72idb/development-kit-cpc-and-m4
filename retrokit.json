@@ -28,7 +28,7 @@
   "setup": {
     "linux": "tools/setup-linux.sh",
     "macos": "tools/setup-macos.sh",
-    "parts": ["rasm", "idsk", "cpcse", "fujinet (optional)"],
+    "parts": ["rasm", "idsk", "cpcse", "fujinet"],
     "system_tools": ["sdcc"]
   },
   "program": {

@@ -268,7 +268,7 @@ check:
 	need '$(CPCSE)/cpcse' 'CPCSyntaxError' 'tools/setup-linux.sh cpcse (macOS: tools/setup-macos.sh cpcse)'; \
 	need '$(FONT_ROM)' 'the 6128 OS ROM (font for build/shot.txt)' 'tools/setup-linux.sh cpcse (macOS: tools/setup-macos.sh cpcse)'; \
 	cmd 'python3' 'sudo apt install python3 (macOS: brew install python3)'; \
-	may '$(FNCPC)/include' 'fujinet-network-cpc (make fujinet)' 'not there: tools/setup-linux.sh fujinet (macOS: tools/setup-macos.sh fujinet)'; \
+	may '$(FNCPC)/include' 'fujinet-network-cpc (the network, rp_net.h; make fujinet)' 'not there: tools/setup-linux.sh fujinet (macOS: tools/setup-macos.sh fujinet)'; \
 	if [ $$ok = 1 ]; then echo "the kit is ready"; else echo "the kit is NOT ready: see MISSING above"; exit 1; fi
 
 clean:

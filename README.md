@@ -21,7 +21,7 @@ carries a `Co-Authored-By: Claude` line. The tools it builds are other people's 
 | [CPCSyntaxError](https://github.com/WacKEDmaN/CPCSyntaxError) | 0.16.0 | Emulator (MIT) with M4 board: SD card = a Mac folder, WiFi = the Mac's network, `\|HTTPGET`/`\|HTTPMEM`, TCP sockets. Includes the CPC ROMs and Duke's M4 ROM |
 | `lib/m4` | ours | C library for the M4: HTTP into memory, TCP client and server sockets, DNS |
 | `lib/cpc` | ours | SDCC startup code (`crt0.s`), `printf` and keyboard through the CPC firmware |
-| [fujinet-network-cpc](https://github.com/joergr72idb/fujinet-network-cpc) | c7592dd, **optional** | FujiNet's fujinet-lib network API (`network_open`, `network_read`, ... TCP client and server, HTTP, JSON) on the M4. GPL-3.0-or-later |
+| [fujinet-network-cpc](https://github.com/joergr72idb/fujinet-network-cpc) | c7592dd | FujiNet's fujinet-lib network API (`network_open`, `network_read`, ... TCP client and server, HTTP, JSON) on the M4. GPL-3.0-or-later |
 
 ```
 sdcc / rasm ──► build/*.BIN (AMSDOS header) ──► m4sd/ (the emulated M4's SD card) + build/samples.dsk
@@ -35,7 +35,7 @@ CPCSyntaxError (CPC 6128 + M4) ── M4 WiFi = the Mac's network ──► test
 tools/setup-macos.sh           # macOS: Homebrew packages + builds everything missing into opt/
 tools/setup-linux.sh           # Linux (Debian/Ubuntu): checks the apt packages, then the same
 tools/setup-linux.sh cpcse     # rebuild single parts: rasm idsk cpcse
-tools/setup-linux.sh fujinet   # optional: fetch fujinet-network-cpc into src/ (also setup-macos.sh fujinet)
+tools/setup-linux.sh fujinet   # fetch only the network library (also setup-macos.sh fujinet)
 ```
 
 Linux needs these packages first (`setup-linux.sh` lists the missing ones and stops):
@@ -256,7 +256,7 @@ command bytes to port `&FE00`, a write to `&FC00` starts the command, the answer
 M4 ROM (pointer at `&FF02`, socket table at `&FF06`). The M4 keeps IP addresses last octet first;
 the library takes and returns them in normal order.
 
-## Optional: the FujiNet network API (`fujinet-network-cpc`)
+## The FujiNet network API (`fujinet-network-cpc`)
 
 For programs that should also run on the Atari, C64 or Apple II with a FujiNet:
 [fujinet-network-cpc](https://github.com/joergr72idb/fujinet-network-cpc) offers the network calls of
@@ -270,15 +270,15 @@ n = network_read_nb("N1:", buf, waiting);
 network_close("N1:");
 ```
 
-`tools/setup-linux.sh fujinet` (or `setup-macos.sh fujinet`) clones it at the tested commit into
+The setup clones it at the tested commit into
 `src/fujinet-network-cpc`; `make fujinet` builds the sample `samples/fnhello.c`. In your own program:
 compile `$(DEV)/src/fujinet-network-cpc/src/fujinet-network.c` with
 `-I $(DEV)/src/fujinet-network-cpc/include -I $(DEV)/lib/m4` and link it with `m4.rel` (add
 `-DFN_NO_HTTP` if you only need TCP: about 5.5 KB smaller). What works and what doesn't (no HTTPS,
 UDP or listening yet) is in its README.
 
-It is not part of the default setup because of its licence: the kit is MIT, the library is
-**GPL-3.0-or-later** (as fujinet-lib, so one program can use both). A program linking it is GPL-3
+Mind its licence: the kit is MIT, the library is
+**GPL-3.0-or-later** (as fujinet-lib, so one program can use both). That is why it is fetched and not part of the kit. A program linking it is GPL-3
 too; `lib/m4` alone stays MIT.
 
 ## Notes
@@ -326,7 +326,7 @@ writes a small C project that builds, runs and shoots at once:
 **The network** is there when a C file in `core/` says `#include "rp_net.h"`: `rp_net_get(host, path, answer, size)` fetches a
 text from a web server; `rp_net_open`, `rp_net_send`, `rp_net_read` and `rp_net_close` are one TCP connection for a protocol
 of your own. The same calls work on all nine machines; the rules are in `core/rp_net.h`. Without that line the
-program stays as small as before. Here it uses the M4 board with fujinet-network-cpc (`tools/setup-linux.sh fujinet` or `tools/setup-macos.sh fujinet` fetches it).
+program stays as small as before. Here it uses the M4 board with fujinet-network-cpc, which the setup fetches.
 Plain HTTP only. The network code is GPL-3, so a program that you pass on with it has to be GPL-3 too.
 
 `core/` is the same in every kit with `make new`. Run `make new DIR=../my-game` in another kit (e.g.
